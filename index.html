@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora Retrô</title>
+  <style>
+    /* Reset básico */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    body {
+      background-color: #2b2b2b;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* Corpo da Calculadora */
+    .calculator {
+      background: linear-gradient(145deg, #d4cebe, #aaa496);
+      width: 100%;
+      max-width: 360px;
+      padding: 25px 20px;
+      border-radius: 20px;
+      box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.5),
+                  inset 2px 2px 5px rgba(255, 255, 255, 0.8),
+                  inset -2px -2px 5px rgba(0, 0, 0, 0.4);
+      border: 4px solid #8c8577;
+    }
+
+    /* Marca / Detalhe Retrô */
+    .brand {
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: #4a463d;
+      margin-bottom: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    /* Visor LCD */
+    .screen-container {
+      background-color: #8b9980; /* Verde LCD clássico */
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: inset 3px 3px 8px rgba(0, 0, 0, 0.6);
+      border: 3px solid #5d6656;
+      margin-bottom: 20px;
+    }
+
+    .screen {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      text-align: right;
+      font-size: 2.2rem;
+      color: #1a2413; /* Cor dos dígitos */
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    /* Teclado */
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    /* Estilo dos Botões */
+    button {
+      aspect-ratio: 1; /* Mantém os botões quadrados */
+      font-size: 1.3rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #e6e1d3;
+      color: #333;
+      box-shadow: 0px 5px 0px #9e988a, 0px 5px 6px rgba(0, 0, 0, 0.3);
+      transition: all 0.1s ease;
+    }
+
+    button:active {
+      transform: translateY(4px);
+      box-shadow: 0px 1px 0px #9e988a, 0px 2px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Cores especiais de botões retrô */
+    button.btn-clear {
+      background-color: #d9534f;
+      color: white;
+      box-shadow: 0px 5px 0px #963b38, 0px 5px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    button.btn-op {
+      background-color: #4a6984;
+      color: white;
+      box-shadow: 0px 5px 0px #2e4356, 0px 5px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    button.btn-equal {
+      background-color: #f0ad4e;
+      color: white;
+      grid-column: span 2;
+      aspect-ratio: auto; /* Ajusta para o botão duplo */
+      box-shadow: 0px 5px 0px #aa7933, 0px 5px 6px rgba(0, 0, 0, 0.3);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="calculator">
+    <div class="brand">RETRO-CALC 1984</div>
+    <div class="screen-container">
+      <input type="text" class="screen" id="display" value="0" readonly>
+    </div>
+    
+    <div class="buttons">
+      <button class="btn-clear" onclick="clearDisplay()">C</button>
+      <button class="btn-op" onclick="appendValue('/')">/</button>
+      <button class="btn-op" onclick="appendValue('*')">*</button>
+      <button class="btn-op" onclick="backspace()">⌫</button>
+
+      <button onclick="appendValue('7')">7</button>
+      <button onclick="appendValue('8')">8</button>
+      <button onclick="appendValue('9')">9</button>
+      <button class="btn-op" onclick="appendValue('-')">-</button>
+
+      <button onclick="appendValue('4')">4</button>
+      <button onclick="appendValue('5')">5</button>
+      <button onclick="appendValue('6')">6</button>
+      <button class="btn-op" onclick="appendValue('+')">+</button>
+
+      <button onclick="appendValue('1')">1</button>
+      <button onclick="appendValue('2')">2</button>
+      <button onclick="appendValue('3')">3</button>
+      <button class="btn-equal" onclick="calculate()">=</button>
+
+      <button onclick="appendValue('0')" style="grid-column: span 2; aspect-ratio: auto;">0</button>
+      <button onclick="appendValue('.')">.</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+
+    function appendValue(value) {
+      if (display.value === '0' || display.value === 'Erro') {
+        display.value = value;
+      } else {
+        display.value += value;
+      }
+    }
+
+    function clearDisplay() {
+      display.value = '0';
+    }
+
+    function backspace() {
+      if (display.value.length === 1 || display.value === 'Erro') {
+        display.value = '0';
+      } else {
+        display.value = display.value.slice(0, -1);
+      }
+    }
+
+    function calculate() {
+      try {
+        // Substitui caracteres visuais para avaliação correta no JS se necessário
+        let expression = display.value;
+        let result = eval(expression);
+
+        // Tratamento para números decimais longos
+        if (Number.isInteger(result)) {
+          display.value = result;
+        } else {
+          display.value = parseFloat(result.toFixed(4));
+        }
+      } catch (error) {
+        display.value = 'Erro';
+      }
+    }
+  </script>
+
+</body>
+</html>
